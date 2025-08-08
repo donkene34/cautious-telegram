@@ -1,0 +1,108 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(CONSULTANT)
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  CONSULTANT
+}
+
+model FinancialOperation {
+  id        String        @id @default(cuid())
+  type      OperationType
+  amount    Float
+  category  String
+  account   String
+  date      DateTime
+  note      String?
+  fileUrl   String?
+  createdAt DateTime      @default(now())
+}
+
+enum OperationType {
+  INCOME
+  EXPENSE
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  title        String
+  client       String
+  budget       Float
+  description  String?
+  status       ProjectStatus
+  startDate    DateTime
+  endDate      DateTime
+  consultant   Consultant?   @relation("ConsultantProjects", fields: [consultantId], references: [id])
+  consultantId String?
+  tasks        Task[]
+  createdAt    DateTime      @default(now())
+}
+
+model Consultant {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  phone     String?
+  role      String
+  hireDate  DateTime
+  tasks     Task[]
+  skills    Skill[]
+  projects  Project[] @relation("ConsultantProjects")
+  createdAt DateTime  @default(now())
+}
+
+model Skill {
+  id           String      @id @default(cuid())
+  name         String
+  consultant   Consultant? @relation(fields: [consultantId], references: [id])
+  consultantId String?
+}
+
+model Task {
+  id            String      @id @default(cuid())
+  title         String
+  description   String?
+  assignedTo    String?
+  status        TaskStatus  @default(TODO)
+  estimatedTime Int?
+  actualTime    Int?
+  priority      Priority    @default(MEDIUM)
+  deadline      DateTime
+  project       Project     @relation(fields: [projectId], references: [id])
+  projectId     String
+  consultant    Consultant? @relation(fields: [consultantId], references: [id])
+  consultantId  String?
+}
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
