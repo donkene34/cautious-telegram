@@ -83,19 +83,19 @@ export default function FinanceCharts({ data }: { data: any[] }) {
   return (
     <div className="grid grid-cols-3 gap-4 mt-8">
       {/* Évolution de la trésorerie */}
-      <div className="bg-white p-4 rounded shadow col-span-3">
+      <div className="bg-white p-4 rounded shadow col-span-3 dark:bg-transparent">
         <h2 className="text-lg font-bold mb-4">Évolution de la trésorerie</h2>
         <Line data={lineData} />
       </div>
 
       {/* Revenus vs Dépenses */}
-      <div className="bg-white p-4 rounded shadow col-span-2">
+      <div className="bg-white p-4 rounded shadow col-span-2 dark:bg-transparent">
         <h2 className="text-lg font-bold mb-4">Revenus vs Dépenses</h2>
         <Bar data={barData} />
       </div>
 
       {/* Répartition par catégorie */}
-      <div className="bg-white p-4 rounded shadow col-span-1">
+      <div className="bg-white p-4 rounded shadow col-span-1 dark:bg-transparent">
         <h2 className="text-lg font-bold mb-4">Répartition par catégorie</h2>
         <Pie data={pieData} />
       </div>

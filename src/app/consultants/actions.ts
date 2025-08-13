@@ -3,30 +3,31 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
-export async function createConsultant(formData: FormData) {
-  const consultant = await prisma.consultant.create({
-    data: {
-      name: formData.get("name") as string,
-      email: formData.get("email") as string,
-      phone: formData.get("phone") as string,
-      role: formData.get("role") as string,
-      hireDate: new Date(formData.get("hireDate") as string)
-    }
-  });
+interface EmployeFormData {
+  nom: string;
+  email: string;
+  role: string;
+  site: string | null;
+  dateEmbauche: Date;
+}
 
-  const skills = (formData.get("skills") as string)
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
-
-  for (const skill of skills) {
-    await prisma.skill.create({
+export async function createConsultant(data: EmployeFormData) {
+  try {
+    await prisma.consultant.create({
       data: {
-        name: skill,
-        consultantId: consultant.id
-      }
+        name: data.nom,
+        email: data.email,
+        role: data.role,
+        hireDate: data.dateEmbauche,
+      },
     });
-  }
 
-  revalidatePath("/consultants");
+    revalidatePath("/rh/employes");
+
+    return { success: true, message: "Employé ajouté avec succès !" };
+
+  } catch (error) {
+    console.error("Erreur lors de la création de l'employé:", error);
+    return { success: false, message: "Une erreur est survenue sur le serveur." };
+  }
 }

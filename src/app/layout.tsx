@@ -1,17 +1,37 @@
-import Sidebar from "@/components/layout/Sidebar";
-import "./globals.css";
-import Header from "@/components/layout/header";
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
+import "./globals.css"
+import Providers from "@/components/Providers"
+import { ThemeProvider } from "@/components/ProvidersTheme"
+import { ThemeToggleButton } from "@/components/ThemeToggleButton"
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const inter = Inter({ subsets: ["latin"] })
+
+export const metadata: Metadata = {
+  title: "Gestion RH & Finance",
+  description: "Application de gestion des ressources humaines et financières",
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <html lang="fr">
-      <body className="flex h-screen bg-gray-100">
-        <Sidebar />
-        <div className="flex flex-col flex-1">
-          <Header />
-          <main className="p-6 overflow-y-auto flex-1">{children}</main>
-        </div>
+    <html lang="fr" suppressHydrationWarning>
+      <body className={inter.className}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <Providers>
+            <main>{children}</main>
+            <ThemeToggleButton />
+          </Providers>
+        </ThemeProvider>
       </body>
     </html>
-  );
+  )
 }
